@@ -30,7 +30,7 @@ python main.py
 | `false_position.py` | Member 1 | False Position Method implementation |
 | `newton_raphson.py` | Member 2 | Newton-Raphson Method implementation |
 | `secant.py` | Member 2 | Secant Method implementation |
-| `plotter.py` | Member 2 | Matplotlib function & root plotter |
+| `plotter.py` | Member 3 | Matplotlib function & root plotter |
 | `gui.py` | Member 3 | Tkinter GUI, inputs, and iteration table |
 | `main.py` | Member 3 | Application entry point |
 
