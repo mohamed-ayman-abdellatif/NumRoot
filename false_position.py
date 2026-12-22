@@ -23,7 +23,7 @@ def false_position():
         print("The root is :",p)
         break
       else :
-        if f(a)*f(b) < 0:
+        if f(a)*f(p) < 0:
           b=p
         else:
           a=p
