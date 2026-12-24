@@ -1,46 +1,74 @@
 
-import math
+def false_position(f, a, b, tol, max_iter):
 
-def false_position():
+    headers = ["Iter", "a", "b", "xr", "f(xr)", "Error"]
+    rows = []
+    previous_p = None
+    iter = 0
 
-    function=input("Enter your function :")
+    if f(a) * f(b) >= 0:
+        return {
+            "root": None,
+            "f_root": None,
+            "iterations": 0,
+            "converged": False,
+            "headers": headers,
+            "rows": rows,
+            "error_message": "Invalid values for a and b"
+        }
 
-    def f(x):
-        f=eval(function)
-        return f # to make read func as math equt
+    while iter < max_iter:
+        iter += 1
 
-    a=float(input("Enter the value of a :"))
-    b=float(input("Enter the value of b :"))
-    stop_c=10**-3
-    iter=0
+        if f(b) - f(a) == 0:
+            return {
+                "root": None,
+                "f_root": None,
+                "iterations": iter,
+                "converged": False,
+                "headers": headers,
+                "rows": rows,
+                "error_message": "Division by zero not possible"
+            }
 
-    if f(a)*f(b) < 0:
-        while iter < 100:
-            iter+=1
+        p = b - (f(b) * (b - a)) / (f(b) - f(a))
 
-            if f(b)-f(a) == 0:
-                print("Division by zero not possible ")
-                break
-
-            p=b-(f(b)*(b-a))/(f(b)-f(a))
-
-            if 0 <= f(p) <=stop_c:
-                print("The root is :",p)
-                break
-            else:
-                if f(a)*f(p) < 0:
-                    b=p
-                else:
-                    a=p
+        if previous_p is None:
+            error = None
         else:
-            print("You have reached the maximum number of iterations")
+            error = abs(p - previous_p)
 
-    else:
-        print("invalid values for a and b")
+        rows.append([iter, a, b, p, f(p), error])
+        previous_p = p
+
+        if 0 <= f(p) <= tol:
+            return {
+                "root": p,
+                "f_root": f(p),
+                "iterations": iter,
+                "converged": True,
+                "headers": headers,
+                "rows": rows,
+                "error_message": None
+            }
+
+        if f(a) * f(p) < 0:
+            b = p
+        else:
+            a = p
+
+    return {
+        "root": p,
+        "f_root": f(p),
+        "iterations": iter,
+        "converged": False,
+        "headers": headers,
+        "rows": rows,
+        "error_message": "Maximum number of iterations reached"
+    }
 
 
-def main():
-    false_position()
+if __name__ == "__main__":
+    pass
 
-main()
 

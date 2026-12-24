@@ -1,39 +1,59 @@
-import math
 
-def secant_method():
+def secant(f, x0, x1, tol, max_iter):
 
-    function=input("Enter your function :")
+    headers = ["Iter", "a", "b", "xr", "f(xr)", "Error"]
+    rows = []
+    previous_p = None
+    iter = 0
 
-    def f(x):
-        f=eval(function)
-        return f
+    while iter < max_iter:
+        iter += 1
 
-    a=float(input("Enter the value of a :"))
-    b=float(input("Enter the value of b :"))
-    stop_c=10**-3
-    iter=0
+        if f(x1) - f(x0) == 0:
+            return {
+                "root": None,
+                "f_root": None,
+                "iterations": iter,
+                "converged": False,
+                "headers": headers,
+                "rows": rows,
+                "error_message": "Division by zero not possible"
+            }
 
-    while iter < 100:
-        iter+=1
+        p = x1 - (f(x1) * (x1 - x0)) / (f(x1) - f(x0))
 
-        if f(b)-f(a) == 0:
-            print("Division by zero not possible")
-            break
-
-        p=b-(f(b)*(b-a))/(f(b)-f(a))
-
-        if 0 <= f(p) <= stop_c:
-            print("The root is :",p)
-            break
+        if previous_p is None:
+            error = None
         else:
-            a=b
-            b=p
+            error = abs(p - previous_p)
 
-    else:
-        print("You have reached the maximum number of iterations")
+        rows.append([iter, x0, x1, p, f(p), error])
+        previous_p = p
+
+        if 0 <= f(p) <= tol:
+            return {
+                "root": p,
+                "f_root": f(p),
+                "iterations": iter,
+                "converged": True,
+                "headers": headers,
+                "rows": rows,
+                "error_message": None
+            }
+
+        x0 = x1
+        x1 = p
+
+    return {
+        "root": p,
+        "f_root": f(p),
+        "iterations": iter,
+        "converged": False,
+        "headers": headers,
+        "rows": rows,
+        "error_message": "Maximum number of iterations reached"
+    }
 
 
-def main():
-    secant_method()
-
-main()
+if __name__ == "__main__":
+   pass
