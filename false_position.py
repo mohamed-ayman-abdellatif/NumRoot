@@ -1,10 +1,31 @@
-
 def false_position(f, a, b, tol, max_iter):
 
     headers = ["Iter", "a", "b", "xr", "f(xr)", "Error"]
     rows = []
     previous_p = None
     iter = 0
+
+    if f(a) == 0:
+        return {
+            "root": a,
+            "f_root": f(a),
+            "iterations": 0,
+            "converged": True,
+            "headers": headers,
+            "rows": rows,
+            "error_message": None
+        }
+
+    if f(b) == 0:
+        return {
+            "root": b,
+            "f_root": f(b),
+            "iterations": 0,
+            "converged": True,
+            "headers": headers,
+            "rows": rows,
+            "error_message": None
+        }
 
     if f(a) * f(b) >= 0:
         return {
