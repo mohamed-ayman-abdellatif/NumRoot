@@ -30,7 +30,7 @@ def secant(f, x0, x1, tol, max_iter):
         rows.append([iter, x0, x1, p, f(p), error])
         previous_p = p
 
-        if 0 <= f(p) <= tol:
+        if abs(f(p)) <= tol:
             return {
                 "root": p,
                 "f_root": f(p),

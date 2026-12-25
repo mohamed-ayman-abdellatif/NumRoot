@@ -62,7 +62,7 @@ def false_position(f, a, b, tol, max_iter):
         rows.append([iter, a, b, p, f(p), error])
         previous_p = p
 
-        if 0 <= f(p) <= tol:
+        if abs(f(p)) <= tol:
             return {
                 "root": p,
                 "f_root": f(p),
