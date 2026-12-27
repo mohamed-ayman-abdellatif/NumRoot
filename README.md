@@ -25,7 +25,7 @@ python main.py
 
 | File | Owner | Purpose |
 | :--- | :--- | :--- |
-| `math_parser.py` | Member 1 | Parses `f(x)` expressions & computes numerical `f'(x)` |
+| `math_parser.py` | Member 1 | Parses `f(x)` expressions into callable Python functions |
 | `bisection.py` | Member 1 | Bisection Method implementation |
 | `false_position.py` | Member 1 | False Position Method implementation |
 | `newton_raphson.py` | Member 2 | Newton-Raphson Method implementation |
