@@ -1,7 +1,10 @@
-def bisection(f, a, b, tol, error_given, max_iter):
+def bisection(f, a, b, tol, max_iter, error_given=None):
 
     if max_iter <= 0:
         raise ValueError("iterations must be greater than 0")
+
+    if error_given is None:
+        error_given = tol
 
     headers = ["Iter", "a", "b", "p", "f(p)", "Error"]
 
@@ -28,7 +31,15 @@ def bisection(f, a, b, tol, error_given, max_iter):
         }
 
     if f(a) * f(b) > 0:
-        raise ValueError("Invalid interval")
+        return {
+            "root": None,
+            "f_root": None,
+            "iterations": 0,
+            "converged": False,
+            "headers": headers,
+            "rows": [],
+            "error_message": "Invalid interval: f(a) and f(b) must have opposite signs"
+        }
 
     rows = []
     previous_p = None

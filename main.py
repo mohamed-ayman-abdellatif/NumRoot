@@ -54,7 +54,7 @@ def solve(expr_str, method, param1_str, param2_str, tol_str, max_iter_str):
         a = parse_float(param1_str, "a")
         b = parse_float(param2_str, "b")
         ref_points = [a, b]
-        result = bisection(f, a, b, tol, tol, max_iter)
+        result = bisection(f, a, b, tol, max_iter)
     elif method == "False Position":
         a = parse_float(param1_str, "a")
         b = parse_float(param2_str, "b")

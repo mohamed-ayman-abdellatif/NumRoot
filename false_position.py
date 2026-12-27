@@ -8,6 +8,16 @@ def false_position(f, a, b, tol, max_iter):
     previous_p = None
     #count number of iteration 
     iter = 0
+    if max_iter <= 0:
+        return {
+            "root": None,
+            "f_root": None,
+            "iterations": 0,
+            "converged": False,
+            "headers": headers,
+            "rows": rows,
+            "error_message": "Maximum iterations must be greater than 0"
+        }
     #if the function value at the starting point is zero return the result
     if f(a) == 0:
         return {

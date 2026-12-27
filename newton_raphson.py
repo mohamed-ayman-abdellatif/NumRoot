@@ -15,6 +15,17 @@ def newton_raphson(f, x0, tol, max_iter):
     rows = []
     headers = ["Iter", "x", "f(x)", "f'(x)", "x_new", "Error"]
 
+    if abs(f(x)) <= tol:
+        return {
+            "root": x,
+            "f_root": f(x),
+            "iterations": 0,
+            "converged": True,
+            "headers": headers,
+            "rows": rows,
+            "error_message": None
+        }
+
     for i in range(1, max_iter + 1):
 
         derivative = central_difference(f, x)

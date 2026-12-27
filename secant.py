@@ -1,13 +1,43 @@
 
 def secant(f, x0, x1, tol, max_iter):
     #define the names for the iteration table
-    headers = ["Iter", "a", "b", "xr", "f(xr)", "Error"]
+    headers = ["Iter", "x0", "x1", "x2", "f(x2)", "Error"]
     # Store the results of each iteration
     rows = []
     # no initial value for p to calculate the error
     previous_p = None
     #count number of iteration
     iter = 0
+    if max_iter <= 0:
+        return {
+            "root": None,
+            "f_root": None,
+            "iterations": 0,
+            "converged": False,
+            "headers": headers,
+            "rows": rows,
+            "error_message": "Maximum iterations must be greater than 0"
+        }
+    if f(x0) == 0:
+        return {
+            "root": x0,
+            "f_root": f(x0),
+            "iterations": 0,
+            "converged": True,
+            "headers": headers,
+            "rows": rows,
+            "error_message": None
+        }
+    if f(x1) == 0:
+        return {
+            "root": x1,
+            "f_root": f(x1),
+            "iterations": 0,
+            "converged": True,
+            "headers": headers,
+            "rows": rows,
+            "error_message": None
+        }
     #loop for iterations (repeat until max iter)
     while iter < max_iter:
         iter += 1
