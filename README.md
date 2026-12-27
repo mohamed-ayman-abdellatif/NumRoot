@@ -9,29 +9,36 @@ A Python desktop application (Tkinter + Matplotlib) for solving roots of user-de
 
 ## Setup & Installation
 
-Make sure you have Python 3 installed, then install the only required external library (`matplotlib`):
+Make sure you have Python 3 installed, then install the dependencies (`matplotlib` and `Pillow`):
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Running the App
+## Running the App & Tests
 
 ```bash
 python main.py
+python -m unittest discover -s tests -v
 ```
 
-## Project Structure & Team Roles
+## Project Structure
 
-| File | Owner | Purpose |
-| :--- | :--- | :--- |
-| `math_parser.py` | Member 1 | Parses `f(x)` expressions & computes numerical `f'(x)` |
-| `bisection.py` | Member 1 | Bisection Method implementation |
-| `false_position.py` | Member 1 | False Position Method implementation |
-| `newton_raphson.py` | Member 2 | Newton-Raphson Method implementation |
-| `secant.py` | Member 2 | Secant Method implementation |
-| `plotter.py` | Member 3 | Matplotlib function & root plotter |
-| `gui.py` | Member 3 | Tkinter GUI, inputs, and iteration table |
-| `main.py` | Member 3 | Application entry point |
+| File | Purpose |
+| :--- | :--- |
+| `math_parser.py` | Safe AST-based `f(x)` parser & numerical `f'(x)` |
+| `solver_utils.py` | Shared result builder, sign checks, and root validation |
+| `bisection.py` | Bisection Method implementation |
+| `false_position.py` | False Position (Regula Falsi) implementation |
+| `newton_raphson.py` | Newton-Raphson Method implementation |
+| `secant.py` | Secant Method implementation |
+| `latex_preview.py` | Live LaTeX equation formatting & Matplotlib mathtext rendering |
+| `plotter.py` | Matplotlib function & root plotter + reference true-root solver |
+| `gui_theme.py` | Dark/Light theme tokens, presets, and ttk style manager |
+| `gui_equation.py` | Unified live-LaTeX equation input widget |
+| `gui_plot.py` | Embedded Matplotlib canvas, pan/zoom, and error-zoom animations |
+| `gui.py` | Main Tkinter workbench layout, solver orchestration, and table |
+| `main.py` | Application entry point |
+| `tests/test_numroot.py` | Automated regression test suite |
 
-See `PROJECT_PLAN.md` for the full shared contract, phase checklist, and Git workflow.
+See `PROJECT_PLAN.md` for the shared contract, phase checklist, and Git workflow.
