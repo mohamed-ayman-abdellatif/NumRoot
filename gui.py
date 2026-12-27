@@ -1,15 +1,7 @@
-import math
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-
-from bisection import bisection
-from false_position import false_position
-from math_parser import make_function
-from newton_raphson import newton_raphson
-from plotter import plot_function
-from secant import secant
 
 
 METHODS = [
@@ -21,10 +13,12 @@ METHODS = [
 
 
 class NumRootApp:
-    """Tkinter desktop interface for solving and plotting roots of f(x)."""
+    """Pure Tkinter UI for NumRoot. Delegates all math/solving work to on_solve."""
 
-    def __init__(self, root):
+    def __init__(self, root, on_solve):
         self.root = root
+        self.on_solve = on_solve
+
         self.root.title("NumRoot — Numerical Root Finder")
         self.root.geometry("1100x680")
         self.root.minsize(880, 560)
@@ -91,10 +85,10 @@ class NumRootApp:
 
         # Solve & Clear buttons on the right.
         ttk.Button(row1, text="Clear", command=self._clear_results).pack(side=tk.RIGHT, padx=(6, 0))
-        ttk.Button(row1, text="Solve", command=self.solve).pack(side=tk.RIGHT, padx=(12, 0))
+        ttk.Button(row1, text="Solve", command=self.handle_solve).pack(side=tk.RIGHT, padx=(12, 0))
 
         # Allow pressing Enter anywhere in the window to trigger Solve.
-        self.root.bind("<Return>", lambda _event: self.solve())
+        self.root.bind("<Return>", lambda _event: self.handle_solve())
 
         # --- Middle Result Summary ---
         summary_frame = ttk.LabelFrame(main_frame, text="Result Summary", padding=8)
@@ -158,33 +152,6 @@ class NumRootApp:
             self.param2_label.pack(side=tk.LEFT, padx=(12, 4))
             self.param2_entry.pack(side=tk.LEFT)
 
-    def _parse_float(self, raw_value, field_name):
-        try:
-            value = float(raw_value.strip())
-        except ValueError as exc:
-            raise ValueError(f"{field_name} must be a valid number.") from exc
-        if not math.isfinite(value):
-            raise ValueError(f"{field_name} must be a finite number.")
-        return value
-
-    def _parse_int(self, raw_value, field_name):
-        try:
-            return int(raw_value.strip())
-        except ValueError as exc:
-            raise ValueError(f"{field_name} must be a valid whole number.") from exc
-
-    def _compute_plot_range(self, points, root):
-        """Choose a balanced [x_min, x_max] window covering inputs and the found root."""
-        values = [p for p in points if math.isfinite(p)]
-        if root is not None and math.isfinite(root):
-            values.append(root)
-
-        lo = min(values)
-        hi = max(values)
-        span = hi - lo
-        pad = 3.0 if span < 1e-9 else max(span * 0.25, 1.0)
-        return lo - pad, hi + pad
-
     def _populate_table(self, headers, rows):
         """Replace the Treeview columns and rows with the latest solver iterations."""
         self.tree.delete(*self.tree.get_children())
@@ -208,8 +175,8 @@ class NumRootApp:
                     formatted.append(str(val))
             self.tree.insert("", tk.END, values=formatted)
 
-    def _render_plot(self, f, root, x_min, x_max, expr_str):
-        """Embed the Matplotlib Figure returned by plotter.py inside plot_frame."""
+    def _render_plot(self, fig):
+        """Embed a Matplotlib Figure inside plot_frame."""
         if self.plot_placeholder is not None:
             self.plot_placeholder.destroy()
             self.plot_placeholder = None
@@ -218,7 +185,6 @@ class NumRootApp:
             self.canvas.get_tk_widget().destroy()
             self.canvas = None
 
-        fig = plot_function(f, root, x_min, x_max, expr_str=expr_str)
         self.canvas = FigureCanvasTkAgg(fig, master=self.plot_frame)
         self.canvas.draw()
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
@@ -239,50 +205,24 @@ class NumRootApp:
             )
             self.plot_placeholder.pack(expand=True)
 
-    def solve(self):
-        """Validate inputs, run the selected numerical method, and update table & plot."""
-        expr_str = self.expr_var.get().strip()
-        method = self.method_var.get()
-
+    def handle_solve(self):
+        """Collect UI values, call main.py's solve callback, and display the results."""
         try:
-            f = make_function(expr_str)
-            tol = self._parse_float(self.tol_var.get(), "Tolerance")
-            max_iter = self._parse_int(self.max_iter_var.get(), "Max Iterations")
-
-            if tol <= 0:
-                raise ValueError("Tolerance must be greater than 0.")
-            if max_iter <= 0:
-                raise ValueError("Max Iterations must be greater than 0.")
-
-            if method == "Bisection":
-                a = self._parse_float(self.param1_var.get(), "a")
-                b = self._parse_float(self.param2_var.get(), "b")
-                ref_points = [a, b]
-                result = bisection(f, a, b, tol, tol, max_iter)
-            elif method == "False Position":
-                a = self._parse_float(self.param1_var.get(), "a")
-                b = self._parse_float(self.param2_var.get(), "b")
-                ref_points = [a, b]
-                result = false_position(f, a, b, tol, max_iter)
-            elif method == "Newton-Raphson":
-                x0 = self._parse_float(self.param1_var.get(), "x0")
-                ref_points = [x0]
-                result = newton_raphson(f, x0, tol, max_iter)
-            elif method == "Secant":
-                x0 = self._parse_float(self.param1_var.get(), "x0")
-                x1 = self._parse_float(self.param2_var.get(), "x1")
-                ref_points = [x0, x1]
-                result = secant(f, x0, x1, tol, max_iter)
-            else:
-                raise ValueError(f"Unsupported method: {method}")
+            result, fig = self.on_solve(
+                self.expr_var.get().strip(),
+                self.method_var.get(),
+                self.param1_var.get(),
+                self.param2_var.get(),
+                self.tol_var.get(),
+                self.max_iter_var.get(),
+            )
         except ValueError as err:
             messagebox.showerror("Input / Solver Error", str(err))
             return
 
         # Populate the table and graph even if max iterations was reached without convergence.
         self._populate_table(result["headers"], result["rows"])
-        x_min, x_max = self._compute_plot_range(ref_points, result["root"])
-        self._render_plot(f, result["root"], x_min, x_max, expr_str)
+        self._render_plot(fig)
 
         if result["error_message"]:
             if result["root"] is not None:
@@ -304,11 +244,7 @@ class NumRootApp:
             )
 
 
-def launch_app():
+def launch_app(on_solve):
     root = tk.Tk()
-    NumRootApp(root)
+    NumRootApp(root, on_solve=on_solve)
     root.mainloop()
-
-
-if __name__ == "__main__":
-    launch_app()
