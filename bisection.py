@@ -1,10 +1,7 @@
-def bisection(f, a, b, tol, max_iter, error_given=None):
+def bisection(f, a, b, tol, max_iter):
 
     if max_iter <= 0:
         raise ValueError("iterations must be greater than 0")
-
-    if error_given is None:
-        error_given = tol
 
     headers = ["Iter", "a", "b", "p", "f(p)", "Error"]
 
@@ -68,7 +65,7 @@ def bisection(f, a, b, tol, max_iter, error_given=None):
                 "error_message": None
             }
 
-        if error is not None and error <= error_given:
+        if error is not None and error <= tol:
             return {
                 "root": p,
                 "f_root": f(p),
