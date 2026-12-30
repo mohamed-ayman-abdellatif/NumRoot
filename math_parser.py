@@ -106,7 +106,7 @@ def make_function(expr_str):
         raise ValueError("Equation cannot be empty.")
 
     # Users type '^' for powers, while Python uses '**' ('^' is bitwise XOR).
-    expr = expr_str.strip().replace("^", "**")
+    expr = expr_str.strip().lower().replace("^", "**")
 
     # Turn 'log2(x)', 'log3(x)', 'log10(x)', etc. into 'log(x, 2)', 'log(x, 3)', 'log(x, 10)'.
     expr = convert_log_bases(expr)
